@@ -1,0 +1,264 @@
+/* ==========================================================================
+   SÍSIFO · EMPUJAR — estilos
+   Paleta de cerámica griega de figuras negras: terracota, negro y hueso.
+   Regla de rendimiento: lo que se anima solo cambia transform u opacity.
+   ========================================================================== */
+
+:root {
+  /* Colores (cámbialos aquí y se actualiza toda la pieza) */
+  --terracota-claro: #d9783f;
+  --terracota: #c25a2a;
+  --terracota-oscuro: #9c4220;
+  --negro: #17110e;
+  --negro-atras: #3a2418;   /* brazo y pierna de atrás: un poco más claros para dar profundidad */
+  --hueso: #eadcc0;
+  --rojo-anadido: #7e2416;  /* el "rojo añadido" de los vasos griegos */
+  --alerta: #8f1b0c;          /* viñeta y barra cuando se acaba el aguante */
+  --lejana-1: #b84f24;        /* montañas lejanas (atrás) */
+  --lejana-2: #9c4220;        /* montañas lejanas (adelante) */
+
+  --fuente: "Cinzel", "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;       /* nada desborda: no hay scroll que leer, solo el gesto (evento wheel) */
+  touch-action: none;     /* en celular: que el dedo no recargue ni desplace la página */
+  overscroll-behavior: none;
+}
+
+body {
+  background: linear-gradient(180deg, var(--terracota-claro) 0%, var(--terracota) 55%, var(--terracota-oscuro) 100%);
+  color: var(--hueso);
+  font-family: var(--fuente);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Cielo ------------------------------------------------------------------ */
+#cielo {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#sol {
+  position: absolute;
+  right: 14vw;
+  top: 14vh;
+  width: 18vmin;
+  height: 18vmin;
+  border-radius: 50%;
+  background: var(--hueso);
+  opacity: .85;
+  will-change: transform;
+}
+
+#lejanas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  overflow: visible;
+  will-change: transform;
+}
+
+/* Escena y mundo --------------------------------------------------------- */
+#escena {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#mundo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;   /* la cámara escala y traslada desde la esquina */
+  will-change: transform;
+}
+
+#montana {
+  position: absolute;
+  overflow: visible;
+}
+
+/* Sísifo y la piedra se colocan en (0,0) del mundo y se mueven SOLO con transform */
+#sisifo,
+#piedra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+
+#sisifo .figura { overflow: visible; display: block; }
+
+#piedra {
+  width: 188px;
+  height: 188px;
+  transform-origin: 94px 94px;   /* el centro de la piedra: ahí gira */
+}
+
+#piedra svg { display: block; }
+
+/* Partes del dibujo (SVG) ------------------------------------------------ */
+.negro { fill: var(--negro); }
+.rojo { fill: var(--rojo-anadido); }
+.atras-relleno { fill: var(--negro-atras); }
+
+.miembro {
+  stroke: var(--negro);
+  stroke-linecap: round;
+}
+.miembro.atras { stroke: var(--negro-atras); }
+.muslo { stroke-width: 17px; }
+.pierna { stroke-width: 13px; }
+.brazo { stroke-width: 12px; }
+.antebrazo { stroke-width: 10px; }
+
+.inciso {
+  fill: none;
+  stroke: var(--hueso);
+  stroke-width: 1.3px;
+  stroke-linecap: round;
+  opacity: .75;
+}
+.inciso-punto { fill: var(--hueso); }
+
+.piedra-cuerpo { fill: var(--hueso); stroke: var(--negro); stroke-width: 5px; }
+.piedra-grieta { fill: none; stroke: var(--negro); stroke-width: 3.5px; stroke-linecap: round; stroke-linejoin: round; }
+.piedra-borde { fill: none; stroke: var(--terracota); stroke-width: 6px; stroke-linecap: round; opacity: .6; }
+.piedra-punto { fill: var(--negro); }
+
+/* Polvo: puntitos reciclados (siempre los mismos 16 elementos) */
+.grano {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hueso);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Capas de pantalla ------------------------------------------------------ */
+#vineta {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 45% 55%, transparent 35%, var(--alerta) 100%);
+  opacity: 0;
+  will-change: opacity;
+}
+
+#destello {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hueso);
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Grecas (meandro griego) arriba y abajo, como el borde de un vaso */
+.greca {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 30px;
+  pointer-events: none;
+  background-color: var(--terracota);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Cpath d='M0 25 H40 M2 25 V5 H32 V19 H12 V11 H22' fill='none' stroke='%2317110e' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 40px 30px;
+  background-repeat: repeat-x;
+  border-top: 3px solid var(--negro);
+  border-bottom: 3px solid var(--negro);
+}
+.greca.arriba { top: 0; }
+.greca.abajo { bottom: 0; }
+
+/* Barra de aguante ------------------------------------------------------- */
+#aguante {
+  position: fixed;
+  left: 4vw;
+  top: 50%;
+  width: 10px;
+  height: 34vh;
+  translate: 0 -50%;
+  border: 2px solid var(--negro);
+  background: rgb(23 17 14 / .25);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#aguante-relleno,
+#aguante-alerta {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;   /* se vacía de arriba hacia abajo */
+  will-change: transform;
+}
+#aguante-relleno { background: var(--hueso); }
+#aguante-alerta {
+  background: var(--alerta);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Instrucción ------------------------------------------------------------ */
+#instruccion {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  margin: 0;
+  translate: -50% 0;
+  font-weight: 600;
+  font-size: clamp(14px, 1.6vw, 20px);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hueso);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.con-dedo { display: none; }
+
+/* Pantallas táctiles: el texto habla del dedo, no de la rueda */
+@media (pointer: coarse) {
+  .con-rueda { display: none; }
+  .con-dedo { display: inline; }
+}
+
+/* HUD (tecla D) ---------------------------------------------------------- */
+#hud {
+  position: fixed;
+  right: 3vw;
+  top: 48px;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: rgb(23 17 14 / .82);
+  font: 400 12px/1.2 ui-monospace, Consolas, monospace;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+
+  b { color: #fff; font-weight: 600; }
+}
+#hud[hidden] { display: none; }
+
+/* Celular ---------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .greca { height: 20px; background-size: 27px 20px; }
+  #aguante { left: 5vw; width: 8px; height: 26vh; }
+  #instruccion { bottom: 40px; letter-spacing: .08em; }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sísifo · Empujar</title>
+  </head>
+  <body>
+    <!-- CIELO: fondo fijo. El sol y las montañas lejanas se mueven poco (parallax). -->
+    <div id="cielo" aria-hidden="true">
+      <div id="sol"></div>
+      <svg id="lejanas"></svg>
+    </div>
+
+    <!-- ESCENA: una "ventana" fija. Adentro, #mundo es una capa enorme que se mueve
+         con transform (la cámara). Nada desborda: la página no se desplaza, solo leemos el gesto. -->
+    <div id="escena" aria-hidden="true">
+      <div id="mundo">
+        <!-- La montaña se dibuja una sola vez desde main.js (no se anima). -->
+        <svg id="montana"></svg>
+
+        <!-- Polvo que levantan los pies al empujar (lo crea main.js). -->
+        <div id="polvo"></div>
+
+        <!-- SÍSIFO: cada parte es un <g> que solo cambia su transform (translate + rotate).
+             Las coordenadas son relativas a la cadera. El orden importa: lo de atrás primero. -->
+        <div id="sisifo">
+          <svg class="figura" width="1" height="1">
+            <g id="brazo-b"><line x1="0" y1="0" x2="34" y2="0" class="miembro atras brazo" /></g>
+            <g id="antebrazo-b"><line x1="0" y1="0" x2="34" y2="0" class="miembro atras antebrazo" /><circle cx="34" cy="0" r="6" class="atras-relleno" /></g>
+
+            <g id="muslo-b"><line x1="0" y1="0" x2="44" y2="0" class="miembro atras muslo" /></g>
+            <g id="pierna-b"><line x1="0" y1="0" x2="44" y2="0" class="miembro atras pierna" /></g>
+            <g id="pie-b"><path d="M-6 -5 L16 -3 Q19 0 16 3 L-6 3 Z" class="atras-relleno" /></g>
+
+            <g id="torso">
+              <!-- Taparrabo en "rojo añadido", como en la cerámica griega -->
+              <path d="M-14 6 L13 6 L15 -12 L-15 -12 Z" class="rojo" />
+              <!-- Tronco -->
+              <path d="M-11 -8 C-14 -26 -17 -46 -10 -60 L9 -62 C18 -48 16 -26 11 -8 Z" class="negro" />
+              <!-- Cabeza, barba y cabello (mira hacia la derecha) -->
+              <circle cx="4" cy="-74" r="12" class="negro" />
+              <path d="M2 -68 Q10 -56 18 -66 L16 -72 Z" class="negro" />
+              <path d="M-9 -70 Q-12 -82 0 -87 Q-10 -78 -7 -66 Z" class="negro" />
+              <!-- Incisiones: líneas claras sobre el negro -->
+              <path d="M-8 -80 Q4 -86 14 -79" class="inciso" />
+              <circle cx="10" cy="-76" r="1.6" class="inciso-punto" />
+              <path d="M2 -48 Q9 -43 12 -50" class="inciso" />
+              <path d="M0 -34 Q6 -31 10 -35" class="inciso" />
+            </g>
+
+            <g id="muslo-a"><line x1="0" y1="0" x2="44" y2="0" class="miembro muslo" /></g>
+            <g id="pierna-a"><line x1="0" y1="0" x2="44" y2="0" class="miembro pierna" /></g>
+            <g id="pie-a"><path d="M-6 -5 L16 -3 Q19 0 16 3 L-6 3 Z" class="negro" /></g>
+
+            <g id="brazo-a"><line x1="0" y1="0" x2="34" y2="0" class="miembro brazo" /></g>
+            <g id="antebrazo-a"><line x1="0" y1="0" x2="34" y2="0" class="miembro antebrazo" /><circle cx="34" cy="0" r="6" class="negro" /></g>
+          </svg>
+        </div>
+
+        <!-- LA PIEDRA: un solo elemento que se traslada y gira (transform). Las grietas hacen visible el giro. -->
+        <div id="piedra">
+          <svg viewBox="-94 -94 188 188" width="188" height="188">
+            <circle r="90" class="piedra-cuerpo" />
+            <path d="M-60 -40 Q-20 -30 -8 -62" class="piedra-grieta" />
+            <path d="M-8 -62 L4 -84" class="piedra-grieta" />
+            <path d="M-20 -32 L-26 10 L-58 30" class="piedra-grieta" />
+            <path d="M18 8 Q44 18 70 -6" class="piedra-grieta" />
+            <path d="M44 16 L40 52" class="piedra-grieta" />
+            <path d="M-6 52 Q10 62 22 84" class="piedra-grieta" />
+            <path d="M-70 -50 A88 88 0 0 1 -36 -80" class="piedra-borde" />
+            <circle cx="30" cy="-40" r="4" class="piedra-punto" />
+            <circle cx="-38" cy="56" r="3" class="piedra-punto" />
+            <circle cx="58" cy="40" r="3.5" class="piedra-punto" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPAS DE PANTALLA: solo cambian su opacity o transform -->
+    <div id="vineta" aria-hidden="true"></div>
+    <div id="destello" aria-hidden="true"></div>
+    <div class="greca arriba" aria-hidden="true"></div>
+    <div class="greca abajo" aria-hidden="true"></div>
+
+    <!-- Aguante: se vacía si dejas de empujar -->
+    <div id="aguante" aria-hidden="true">
+      <div id="aguante-relleno"></div>
+      <div id="aguante-alerta"></div>
+    </div>
+
+    <!-- El único texto de la pieza: cómo se usa -->
+    <p id="instruccion">
+      <span class="con-rueda">scroll ↓ empuja &nbsp;·&nbsp; ↑ suelta</span>
+      <span class="con-dedo">desliza ↑ empuja &nbsp;·&nbsp; ↓ suelta</span>
+    </p>
+
+    <!-- Datos para revisar la mecánica. Oculto: se abre y cierra con la tecla D -->
+    <aside id="hud" hidden>
+      <span>deltaY <b id="hud-delta">0</b></span>
+      <span>modo <b id="hud-modo">—</b></span>
+      <span>vel scroll <b id="hud-vel">0</b> px/s</span>
+      <span>empuje <b id="hud-empuje">0</b></span>
+      <span>gravedad <b id="hud-gravedad">0</b></span>
+      <span>pendiente <b id="hud-pendiente">0</b>°</span>
+      <span>altura <b id="hud-altura">0</b>%</span>
+      <span>aguante <b id="hud-aguante">1.00</b></span>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
