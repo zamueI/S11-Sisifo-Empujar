@@ -201,7 +201,7 @@ git init
 git add .
 git commit -m "Sísifo: empujar con el scroll"
 git branch -M main
-git remote add origin https://github.com/TU-USUARIO/S11-Sisifo-Empujar.git
+git remote add origin https://github.com/zamueI/S11-Sisifo-Empujar.git
 git push -u origin main
 ```
 
